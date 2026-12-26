@@ -11,7 +11,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,12 +29,22 @@ jobs:
           npm install -g npm@11
           npm pkg set repository.type=git repository.url="git+https://github.com/$GITHUB_REPOSITORY.git"
           npm publish --access public
-      - name: Clear jsDelivr cache so the page sees the new version
+      - name: Wait for npm's automated review, then clear jsDelivr's cache
         run: |
-          sleep 20
-          for u in go-field-intel-data@latest/live.js go-field-intel-data/live.js; do
-            curl -fsS "https://purge.jsdelivr.net/npm/$u" || true; echo
+          V="$(node -p 'require("./work/pkg/package.json").version')"
+          for i in $(seq 1 120); do
+            [ "$(curl -s "https://registry.npmjs.org/go-field-intel-data?$i" | jq -r '."dist-tags".latest')" = "$V" ] && break
+            [ "$i" = 120 ] && { echo "::error::npm accepted $V but has not released it after 30 minutes. See the package's Versions tab on npmjs.com."; exit 1; }
+            sleep 15
           done
+          for i in $(seq 1 10); do
+            for u in go-field-intel-data@latest/live.js go-field-intel-data/live.js; do
+              curl -fsS "https://purge.jsdelivr.net/npm/$u" >/dev/null || true
+            done
+            sleep 15
+            curl -s "https://cdn.jsdelivr.net/npm/go-field-intel-data@latest/live.js?t=$(date +%s)" | head -c 80 | grep -qF "$V" && { echo "live: $V"; exit 0; }
+          done
+          echo "::warning::$V is on npm, but jsDelivr still serves an older copy. It should catch up within a day."
       - name: Summary
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"

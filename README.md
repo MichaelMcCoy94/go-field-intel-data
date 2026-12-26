@@ -4,7 +4,7 @@ Rebuilds everything the POGO Grimoire dashboard (GO Field Intel) shows with a sc
 headline, weekly plan, events, raid bosses and dates, field research and eggs (LeekDuck via ScrapedDuck),
 Rocket lineups, PvPoke rankings, and Great/Ultra/Master, Mega and current cup teams scored with PvPoke's own engine.
 
-**Run it:** Actions tab → "Refresh GO Field Intel data" → Run workflow. Takes about 15 minutes.
+**Run it:** Actions tab → "Refresh GO Field Intel data" → Run workflow. Takes about 15 minutes, plus npm's automated review.
 The result is published to npm as `go-field-intel-data`; the dashboard loads it from jsDelivr.
 
 **Battle League bans:** list Pokémon Niantic has made unavailable in `exclude.txt`.
