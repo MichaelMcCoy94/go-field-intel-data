@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  id-token: write  # lets npm verify this workflow (trusted publishing), so no npm token is needed
 concurrency:
   group: refresh
   cancel-in-progress: false
@@ -22,11 +23,12 @@ jobs:
           python-version: '3.12'
       - name: Build data
         run: bash refresh.sh
-      - name: Publish to npm
+      - name: Publish to npm (trusted publishing)
         working-directory: work/pkg
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm install -g npm@11
+          npm pkg set repository.type=git repository.url="git+https://github.com/$GITHUB_REPOSITORY.git"
+          npm publish --access public
       - name: Clear jsDelivr cache so the page sees the new version
         run: |
           sleep 20

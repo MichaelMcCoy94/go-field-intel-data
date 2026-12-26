@@ -12,4 +12,5 @@ raid and Max Battle notes, and cup teams.
 
 **Battle League bans:** list Pokémon Niantic has made unavailable in `exclude.txt`.
 
-Setup: add an npm access token as the repository secret `NPM_TOKEN`.
+Setup: on npmjs.com, open the package settings and add this repository as a trusted publisher
+(workflow `refresh.yml`, direct `npm publish` allowed). No npm token is needed.
