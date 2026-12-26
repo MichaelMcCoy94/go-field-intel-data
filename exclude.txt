@@ -1,0 +1,8 @@
+# PvPoke speciesIds Niantic has made unavailable in GO Battle League (one per line). Delete lines when Niantic fixes them.
+# Source: https://scopelyexplore.helpshift.com/hc/en/5-pokemon-go/faq/866-go-battle-league-known-issues-1793149376/
+mimikyu
+morpeko_full_belly
+morpeko_hangry
+cramorant
+minior_core
+minior_meteor

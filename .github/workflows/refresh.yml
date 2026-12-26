@@ -1,0 +1,47 @@
+name: Refresh GO Field Intel data
+# Press "Run workflow" (Actions tab, or the GitHub mobile app) to rebuild the dashboard's data with no Claude usage.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build data
+        run: bash refresh.sh
+      - name: Publish to npm
+        working-directory: work/pkg
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Clear jsDelivr cache so the page sees the new version
+        run: |
+          sleep 20
+          for u in go-field-intel-data@latest/live.js go-field-intel-data/live.js; do
+            curl -fsS "https://purge.jsdelivr.net/npm/$u" || true; echo
+          done
+      - name: Summary
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json,re
+          t=open('work/pkg/live.js').read();d=json.loads(re.search(r'=(\{.*\});\s*$',t,re.S)[1])
+          print(f"### Data {d['label']} (v{d['v']})\n")
+          print('**Raid bosses:** '+', '.join(b['l'] for b in d['bosses']))
+          if d['unmapped']: print('\n**Skipped (name not recognised):** '+', '.join(d['unmapped']))
+          for k,n in (('mgl','Mega Great League'),('mul','Mega Ultra League'),('mml','Mega Master League')):
+            t=d['pvp'][k]['teams'];m=t[0] if t else None
+            if m: print(f"\n**{n} meta team:** "+' · '.join(f"{p[1]} ({p[2]})" for p in m['p']))
+          PY
